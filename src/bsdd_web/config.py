@@ -10,6 +10,17 @@ def _text_env(name: str) -> str:
     return os.environ.get(name, "").replace("\\n", "\n").strip()
 
 
+def _ascii_url(url: str) -> str:
+    """URL with the domain in its ASCII (IDNA) form, e.g. bsdd.mellüh.de -> bsdd.xn--mellh-nva.de."""
+    scheme, sep, rest = url.partition("://")
+    host, slash, path = rest.partition("/")
+    try:
+        host = host.encode("idna").decode("ascii")
+    except UnicodeError:
+        pass
+    return f"{scheme}{sep}{host}{slash}{path}"
+
+
 def _int_env(name: str, default: int) -> int:
     try:
         return int(os.environ.get(name, default))
@@ -38,6 +49,9 @@ class Settings:
     #: client ID registered with buildingSMART for "Sign in with buildingSMART" (single-page
     #: application); empty = sign-in and the full download are switched off
     bsdd_client_id: str = field(default_factory=lambda: os.environ.get("BSDD_CLIENT_ID", "").strip())
+    #: exact return address registered with buildingSMART, e.g. https://bsdd.example.org/
+    #: (empty = <PUBLIC_URL>/auth/bsdd/callback). The start page also completes the sign-in.
+    bsdd_redirect: str = field(default_factory=lambda: os.environ.get("BSDD_REDIRECT_URI", "").strip())
     bsdd_authority: str = field(
         default_factory=lambda: os.environ.get(
             "BSDD_AUTHORITY",
@@ -86,16 +100,11 @@ class Settings:
     @property
     def bsdd_redirect_uri(self) -> str | None:
         """Return address after the buildingSMART sign-in (ASCII form of the domain)."""
+        if self.bsdd_redirect:
+            return _ascii_url(self.bsdd_redirect)  # exactly as registered (a trailing "/" matters)
         if not self.public_url:
             return None
-        scheme, sep, rest = self.public_url.partition("://")
-        host, slash, path = rest.partition("/")
-        try:
-            host = host.encode("idna").decode("ascii")
-        except UnicodeError:
-            pass
-        base = f"{scheme}{sep}{host}{slash}{path}".rstrip("/")
-        return f"{base}/auth/bsdd/callback"
+        return f"{_ascii_url(self.public_url).rstrip('/')}/auth/bsdd/callback"
 
 
 settings = Settings()

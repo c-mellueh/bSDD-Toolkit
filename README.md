@@ -167,6 +167,7 @@ Settings (all optional, in `.env`):
 | `SECRET_KEY` | *(generated)* | key for signing access tokens; by default a random key is created once in `<DATA_DIR>/secret.key` |
 | `PUBLIC_URL` | *(empty)* | public address of this installation, e.g. `https://bsdd.example.org`; the buildingSMART sign-in returns to `<PUBLIC_URL>/auth/bsdd/callback` (empty = the address the browser uses) |
 | `BSDD_CLIENT_ID` | *(empty)* | client ID from buildingSMART for "Sign in with buildingSMART"; empty = sign-in and full download are off |
+| `BSDD_REDIRECT_URI` | *(empty)* | exact return address registered with buildingSMART if it is not `<PUBLIC_URL>/auth/bsdd/callback`, e.g. `https://bsdd.example.org/` (the start page then completes the sign-in) |
 | `BSDD_AUTHORITY` / `BSDD_SCOPE` / `BSDD_API` | buildingSMART defaults | only needed if buildingSMART changes its sign-in or API addresses |
 | `OPERATOR_NAME` | *(empty)* | operator of the installation, shown in the imprint (`/imprint`) and the privacy policy (`/privacy`); empty = both pages say that the details are missing |
 | `OPERATOR_ADDRESS` / `OPERATOR_EMAIL` / `OPERATOR_PHONE` | *(empty)* | postal address (`\n` starts a new line), contact email and phone for both pages |
