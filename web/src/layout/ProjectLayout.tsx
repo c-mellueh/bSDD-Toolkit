@@ -45,6 +45,7 @@ import {
   IconMoon,
   IconSearch,
   IconSettings,
+  IconHelp,
   IconShare,
   IconStack2,
   IconSun,
@@ -67,6 +68,8 @@ import { PropertyEditor } from "../components/PropertyEditor";
 import { SearchDialog } from "../components/SearchDialog";
 import { SettingsDialog } from "../components/SettingsDialog";
 import { LegalLinks } from "../pages/Legal";
+import { useAutoTour, useTour } from "../components/Tour";
+import { EDITOR_TOUR, editorTour } from "../tours";
 import { ShareDialog } from "../components/ShareDialog";
 import { GOP, MATERIAL } from "../model";
 import { attempt, notifyError, notifyOk } from "../notify";
@@ -100,6 +103,7 @@ export function ProjectLayout({ base = "/p" }: { base?: "/p" | "/v" } = {}) {
   const [mobileOpen, mobile] = useDisclosure(false);
   const [collapsed, setCollapsed] = useState(() => storageGet("bsdd-nav-collapsed", false));
   const [downloadOpen, setDownloadOpen] = useState(takeReopenFlag);
+  useAutoTour(EDITOR_TOUR, () => editorTour(t), !!doc && status !== "locked" && status !== "error"); // once the editor is shown
 
   const role = useProject((s) => s.role);
   useEffect(() => {
@@ -277,12 +281,12 @@ function Header({ mobileOpen, toggleMobile }: { mobileOpen: boolean; toggleMobil
 
       <div style={{ flex: 1 }} />
 
-      <UnstyledButton className="search-button" onClick={() => openUi({ palette: true })} visibleFrom="sm">
+      <UnstyledButton data-tour="header-search" className="search-button" onClick={() => openUi({ palette: true })} visibleFrom="sm">
         <IconSearch size={15} />
         <Text size="sm" c="dimmed" style={{ flex: 1 }}>{t("Search…")}</Text>
         <Kbd size="xs">{mac ? "⌘" : "Ctrl"} K</Kbd>
       </UnstyledButton>
-      <ActionIcon variant="subtle" color="gray" hiddenFrom="sm" onClick={() => openUi({ palette: true })} aria-label={t("Search")}><IconSearch size={18} /></ActionIcon>
+      <ActionIcon data-tour="header-search" variant="subtle" color="gray" hiddenFrom="sm" onClick={() => openUi({ palette: true })} aria-label={t("Search")}><IconSearch size={18} /></ActionIcon>
 
       <div style={{ flex: 1 }} />
 
@@ -295,7 +299,7 @@ function Header({ mobileOpen, toggleMobile }: { mobileOpen: boolean; toggleMobil
       {!readOnly && meta?.protected && (
         <Tooltip label={t("This dictionary is password protected")}><Badge color="green" variant="light" leftSection={<IconLock size={12} />} visibleFrom="md">{t("Protected")}</Badge></Tooltip>
       )}
-      <Group gap={2} wrap="nowrap">
+      <Group gap={2} wrap="nowrap" data-tour="header-undo">
         <Tooltip label={`${t("Undo")}${history.undo ? `: ${history.undo}` : ""} (Ctrl+Z)`}>
           <ActionIcon data-edit variant="subtle" color="gray" disabled={!history.undo} onClick={() => attempt(undo)} aria-label={t("Undo")}><IconArrowBackUp size={18} /></ActionIcon>
         </Tooltip>
@@ -311,7 +315,10 @@ function Header({ mobileOpen, toggleMobile }: { mobileOpen: boolean; toggleMobil
         ))}
         {users.length > 5 && <Avatar size={28} radius="xl">+{users.length - 5}</Avatar>}
       </Avatar.Group>
-      <Button leftSection={<IconShare size={14} />} variant="filled" size="xs" onClick={() => openUi({ share: true })} visibleFrom="xs">{t("Share")}</Button>
+      <Button data-tour="header-share" leftSection={<IconShare size={14} />} variant="filled" size="xs" onClick={() => openUi({ share: true })} visibleFrom="xs">{t("Share")}</Button>
+      <Tooltip label={t("Getting started")}>
+        <ActionIcon data-tour="header-help" variant="subtle" color="gray" visibleFrom="sm" onClick={() => useTour.getState().start(EDITOR_TOUR, editorTour(t))} aria-label={t("Getting started")}><IconHelp size={18} /></ActionIcon>
+      </Tooltip>
       <Group gap={2} wrap="nowrap" visibleFrom="lg">
         <LanguageSelect />
         <Tooltip label={scheme === "dark" ? t("Light") : t("Dark")}>
@@ -331,6 +338,7 @@ function Header({ mobileOpen, toggleMobile }: { mobileOpen: boolean; toggleMobil
             {scheme === "dark" ? t("Light") : t("Dark")}
           </Menu.Item>
           <Menu.Item leftSection={<IconSettings size={14} />} onClick={() => openUi({ settings: true })}>{t("Settings")}</Menu.Item>
+          <Menu.Item leftSection={<IconHelp size={14} />} onClick={() => useTour.getState().start(EDITOR_TOUR, editorTour(t))}>{t("Getting started")}</Menu.Item>
           <Menu.Divider />
           <div style={{ padding: "4px 8px" }}><LanguageSelect /></div>
         </Menu.Dropdown>
@@ -375,10 +383,11 @@ function Navigation({ collapsed, onToggle, onDownload }: { collapsed: boolean; o
     }
   };
 
-  const link = (label: string, icon: React.ReactNode, active: boolean, onClick: () => void, count?: number) => {
+  const link = (label: string, icon: React.ReactNode, active: boolean, onClick: () => void, count?: number, tour?: string) => {
     const el = (
       <NavLink
         key={label}
+        data-tour={tour}
         label={collapsed ? undefined : label}
         leftSection={icon}
         rightSection={!collapsed && count !== undefined ? <Badge size="xs" variant="light" color="gray">{count}</Badge> : undefined}
@@ -394,23 +403,23 @@ function Navigation({ collapsed, onToggle, onDownload }: { collapsed: boolean; o
   return (
     <Stack h="100%" gap={0}>
       <ScrollArea style={{ flex: 1 }} p={6}>
-        {items.map((it) => link(it.label, it.icon, section === it.key, () => navigate(it.key ? `${base}/${it.key}` : base), it.count))}
+        {items.map((it) => link(it.label, it.icon, section === it.key, () => navigate(it.key ? `${base}/${it.key}` : base), it.count, `nav-${it.key || "overview"}`))}
         <Divider my={6} />
-        {link(t("Python shell"), <IconTerminal2 size={18} />, shell, () => openUi({ shell: !shell }))}
+        {link(t("Python shell"), <IconTerminal2 size={18} />, shell, () => openUi({ shell: !shell }), undefined, "nav-shell")}
       </ScrollArea>
       <Divider />
       <Stack gap={0} p={6}>
         {collapsed ? (
           <Menu position="right-end" shadow="md">
             <Menu.Target>
-              <Tooltip label={t("File")} position="right"><NavLink leftSection={<IconDeviceFloppy size={18} />} className="nav-collapsed" aria-label={t("File")} /></Tooltip>
+              <Tooltip label={t("File")} position="right"><NavLink data-tour="nav-file" leftSection={<IconDeviceFloppy size={18} />} className="nav-collapsed" aria-label={t("File")} /></Tooltip>
             </Menu.Target>
             <FileMenu download={download} duplicate={duplicate} onDownload={onDownload} />
           </Menu>
         ) : (
           <Menu position="top-start" shadow="md" width={260}>
             <Menu.Target>
-              <NavLink label={t("File")} leftSection={<IconDeviceFloppy size={18} />} />
+              <NavLink data-tour="nav-file" label={t("File")} leftSection={<IconDeviceFloppy size={18} />} />
             </Menu.Target>
             <FileMenu download={download} duplicate={duplicate} onDownload={onDownload} />
           </Menu>

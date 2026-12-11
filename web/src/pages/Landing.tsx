@@ -1,6 +1,6 @@
 import { LegalLinks } from "./Legal";
 import { ActionIcon, Anchor, Badge, Button, Card, Container, FileButton, Grid, Group, Modal, SegmentedControl, Select, SimpleGrid, Stack, Text, TextInput, Title, Tooltip } from "@mantine/core";
-import { IconCloudDownload, IconFilePlus, IconFileUpload, IconPackageImport, IconTrash } from "@tabler/icons-react";
+import { IconCloudDownload, IconHelp, IconFilePlus, IconFileUpload, IconPackageImport, IconTrash } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
@@ -10,6 +10,8 @@ import { DownloadDialog } from "../components/DownloadDialog";
 import { useDictionaryUpload } from "../components/useDictionaryUpload";
 import { LanguageSelect } from "../components/LanguageSelect";
 import { notifyError } from "../notify";
+import { useAutoTour, useTour } from "../components/Tour";
+import { START_TOUR, startTour } from "../tours";
 import { forgetProject, rememberProject, storageGet, useSettings, type RecentProject } from "../state/settings";
 
 export function Landing() {
@@ -25,6 +27,7 @@ export function Landing() {
   };
 
   const { upload, busy } = useDictionaryUpload();
+  useAutoTour(START_TOUR, () => startTour(t));
 
   return (
     <div style={{ height: "100%", overflow: "auto" }}>
@@ -38,18 +41,25 @@ export function Landing() {
             </div>
           </Group>
           <Group gap="xs">
-            <LanguageSelect />
-            <ThemeSwitch />
+            <Group gap="xs" data-tour="start-prefs">
+              <LanguageSelect />
+              <ThemeSwitch />
+            </Group>
+            <Tooltip label={t("Getting started")}>
+              <ActionIcon data-tour="start-help" variant="default" size="lg" aria-label={t("Getting started")} onClick={() => useTour.getState().start(START_TOUR, startTour(t))}>
+                <IconHelp size={18} />
+              </ActionIcon>
+            </Tooltip>
           </Group>
         </Group>
 
         <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
-          <ActionCard icon={<IconFilePlus />} title={t("New dictionary")} text={t("Start with an empty dictionary")} onClick={() => setNewOpen(true)} />
+          <ActionCard tour="start-new" icon={<IconFilePlus />} title={t("New dictionary")} text={t("Start with an empty dictionary")} onClick={() => setNewOpen(true)} />
           <FileButton onChange={(f) => upload(f)} accept="application/json,.json">
-            {(props) => <ActionCard {...props} icon={<IconFileUpload />} title={t("Open JSON file")} text={t("Upload a bSDD JSON file (or a project file)")} loading={busy} />}
+            {(props) => <ActionCard {...props} tour="start-open" icon={<IconFileUpload />} title={t("Open JSON file")} text={t("Upload a bSDD JSON file (or a project file)")} loading={busy} />}
           </FileButton>
-          <ActionCard icon={<IconCloudDownload />} title={t("Download from bSDD")} text={t("Import a published dictionary from buildingSMART")} onClick={() => setDownloadOpen(true)} />
-          <Card withBorder padding="md">
+          <ActionCard tour="start-download" icon={<IconCloudDownload />} title={t("Download from bSDD")} text={t("Import a published dictionary from buildingSMART")} onClick={() => setDownloadOpen(true)} />
+          <Card withBorder padding="md" data-tour="start-shared">
             <Group gap="sm" wrap="nowrap" align="flex-start">
               <IconPackageImport />
               <div>
@@ -60,7 +70,7 @@ export function Landing() {
           </Card>
         </SimpleGrid>
 
-        <Title order={4} mt="xl" mb="sm">{t("Recently opened")}</Title>
+        <Title order={4} mt="xl" mb="sm" data-tour="start-recent">{t("Recently opened")}</Title>
         {recent.length === 0 ? (
           <Text c="dimmed" size="sm">{t("No dictionaries opened in this browser yet.")}</Text>
         ) : (
@@ -97,10 +107,10 @@ export function Landing() {
   );
 }
 
-function ActionCard(props: { icon: React.ReactNode; title: string; text: string; onClick?: () => void; loading?: boolean }) {
-  const { icon, title, text, onClick, loading } = props;
+function ActionCard(props: { icon: React.ReactNode; title: string; text: string; onClick?: () => void; loading?: boolean; tour?: string }) {
+  const { icon, title, text, onClick, loading, tour } = props;
   return (
-    <Card withBorder padding="md" style={{ cursor: "pointer", opacity: loading ? 0.6 : 1 }} onClick={onClick}>
+    <Card withBorder padding="md" data-tour={tour} style={{ cursor: "pointer", opacity: loading ? 0.6 : 1 }} onClick={onClick}>
       <Group gap="sm" wrap="nowrap" align="flex-start">
         {icon}
         <div>
