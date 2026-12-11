@@ -425,3 +425,12 @@ def test_config_legal_details(settings, monkeypatch):
     assert legal["name"] == "Erika Muster"
     assert legal["project_ttl_days"] == 30
     assert legal["bsdd_login"] is False
+
+
+def test_redirect_uri_override(settings):
+    settings.public_url = "https://bsdd-toolkit.de/"
+    assert settings.bsdd_redirect_uri == "https://bsdd-toolkit.de/auth/bsdd/callback"
+    settings.bsdd_redirect = "https://bsdd-toolkit.de/"
+    assert settings.bsdd_redirect_uri == "https://bsdd-toolkit.de/"  # kept exactly, with the "/"
+    settings.bsdd_redirect = "https://bsdd.mellüh.de/"
+    assert settings.bsdd_redirect_uri == "https://bsdd.xn--mellh-nva.de/"

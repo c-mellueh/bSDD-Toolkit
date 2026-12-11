@@ -144,6 +144,15 @@ export function signOut(): void {
   storage()?.removeItem(TOKEN_KEY);
 }
 
+/**
+ * Whether this address is the return from the sign-in page (code or error plus state, and a sign-in
+ * was started in this tab). Used where the registered return address is not CALLBACK_PATH, e.g. "/".
+ */
+export function isSignInReturn(search: string): boolean {
+  const q = new URLSearchParams(search);
+  return !!q.get("state") && !!(q.get("code") || q.get("error")) && !!storage()?.getItem(FLOW_KEY);
+}
+
 /** Reopen the download dialog after coming back from the sign-in (consumes the flag). */
 export function takeReopenFlag(): boolean {
   const s = storage();

@@ -3,8 +3,9 @@ import { DatesProvider } from "@mantine/dates";
 import { ModalsProvider } from "@mantine/modals";
 import { Notifications } from "@mantine/notifications";
 import { Center, Loader } from "@mantine/core";
-import { Suspense, lazy, useEffect, type ReactNode } from "react";
-import { Outlet, Route, RouterProvider, createBrowserRouter, createRoutesFromElements } from "react-router-dom";
+import { Suspense, lazy, useEffect, useMemo, type ReactNode } from "react";
+import { Outlet, Route, RouterProvider, createBrowserRouter, createRoutesFromElements, useLocation } from "react-router-dom";
+import { isSignInReturn } from "./bsddAuth";
 import { UnsavedGuard } from "./components/UnsavedGuard";
 import { CookieNotice } from "./components/CookieNotice";
 import { NotFound } from "./pages/NotFound";
@@ -62,7 +63,7 @@ function Root() {
 const router = createBrowserRouter(
   createRoutesFromElements(
     <Route element={<Root />} errorElement={<RouteCrash />}>
-      <Route path="/" element={<Landing />} />
+      <Route path="/" element={<StartPage />} />
       <Route path="/auth/bsdd/callback" element={<BsddCallback />} />
       <Route path="/imprint" element={<ImprintPage />} />
       <Route path="/impressum" element={<ImprintPage />} />
@@ -102,6 +103,13 @@ export function App() {
       </DatesProvider>
     </MantineProvider>
   );
+}
+
+/** Start page – or the end of "Sign in with buildingSMART" when its registered return address is "/". */
+function StartPage() {
+  const location = useLocation();
+  const signInReturn = useMemo(() => isSignInReturn(location.search), [location.key]); // eslint-disable-line react-hooks/exhaustive-deps
+  return signInReturn ? <BsddCallback /> : <Landing />;
 }
 
 function TitleReset() {
