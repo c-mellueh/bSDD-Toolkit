@@ -191,3 +191,18 @@ body[data-readonly] [data-edit] { display: none !important; }
   margin-inline: auto;
   z-index: 300;
 }
+
+/* getting-started tour: above modals, notifications and the cookie notice */
+.tour-root { position: fixed; inset: 0; z-index: 1000; }
+.tour-backdrop { position: absolute; inset: 0; }
+.tour-dim { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.45); pointer-events: none; }
+.tour-spotlight {
+  position: fixed;
+  border-radius: 8px;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.45);
+  outline: 2px solid var(--mantine-primary-color-filled);
+  pointer-events: none;
+  transition: top 0.2s ease, left 0.2s ease, width 0.2s ease, height 0.2s ease;
+}
+.tour-card { position: fixed; width: min(360px, calc(100vw - 32px)); outline: none; }
+@media (prefers-reduced-motion: reduce) { .tour-spotlight { transition: none; } }

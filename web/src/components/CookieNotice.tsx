@@ -12,6 +12,8 @@ import { PRIVACY_PATH } from "../pages/Legal";
 import { storageGet, storageSet } from "../state/settings";
 
 export const COOKIE_NOTICE_KEY = "bsdd-cookie-notice";
+/** window event after the notice was acknowledged (the getting-started tour waits for it) */
+export const COOKIE_NOTICE_CLOSED = "bsdd-cookie-notice-closed";
 
 export function CookieNotice() {
   const { t } = useTranslation();
@@ -21,6 +23,7 @@ export function CookieNotice() {
   const close = () => {
     storageSet(COOKIE_NOTICE_KEY, true);
     setOpen(false);
+    window.dispatchEvent(new Event(COOKIE_NOTICE_CLOSED));
   };
   return (
     <Paper

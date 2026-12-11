@@ -8,6 +8,7 @@ import { Outlet, Route, RouterProvider, createBrowserRouter, createRoutesFromEle
 import { isSignInReturn } from "./bsddAuth";
 import { UnsavedGuard } from "./components/UnsavedGuard";
 import { CookieNotice } from "./components/CookieNotice";
+import { TourHost } from "./components/Tour";
 import { NotFound } from "./pages/NotFound";
 import { RouteCrash } from "./components/ErrorBoundary";
 import { Landing } from "./pages/Landing";
@@ -55,6 +56,7 @@ function Root() {
       <UnsavedGuard />
       <Outlet />
       <CookieNotice />
+      <TourHost />
     </>
   );
 }
